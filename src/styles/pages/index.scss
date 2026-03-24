@@ -1,0 +1,132 @@
+@use '../util' as *;
+
+#hero {
+  width: 100%;
+  height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+  cursor: grab;
+  #images {
+    width: 100%;
+    height: 100%;
+    display: inline-block;
+    white-space: nowrap;
+    position: relative;
+    .item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
+      white-space: normal;
+      .item-wrapper {
+        perspective: 900px;
+      }
+
+      .item-flip {
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        &.flipped {
+          transform: rotateY(180deg);
+        }
+      }
+
+      .item-front {
+        backface-visibility: hidden;
+      }
+
+      .item-back {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        transform: rotateY(180deg);
+        background: $white;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-sizing: border-box;
+        padding: 16rem;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        .back-title {
+          font-size: 18rem;
+          font-weight: 500;
+          line-height: 1.2;
+          margin-bottom: 5rem;
+        }
+        .back-role {
+          font-size: 12rem;
+          opacity: 0.55;
+          margin-bottom: 10rem;
+          line-height: 1.3;
+        }
+        .back-text {
+          font-size: 10rem;
+          line-height: 1.4;
+          flex: 1;
+          overflow-y: auto;
+        }
+        .back-links {
+          margin-top: 8rem;
+          font-size: 10rem;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6rem 12rem;
+          a {
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            &:hover { opacity: 0.6; }
+          }
+        }
+      }
+
+      .item-image {
+        overflow: hidden;
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center;
+          will-change: transform;
+        }
+      }
+      &.item--inset {
+        .item-image {
+          padding: 14rem;
+          background: #f4f4f4;
+          img {
+            object-fit: contain;
+          }
+        }
+      }
+      small {
+        width: 100%;
+        display: block;
+        font-size: 11rem;
+        line-height: 1.25;
+        margin-top: 12rem;
+        .line-mask {
+          transition: transform 2s $in-out;
+          .line {
+            transition: transform 2s $in-out;
+          }
+        }
+      }
+      small:not(.visible) {
+        .line-mask {
+          transform: translateY(100%);
+          .line {
+            transform: translateY(110%);
+          }
+        }
+      }
+    }
+  }
+}
+html.dragging #hero {
+  cursor: grabbing;
+}
