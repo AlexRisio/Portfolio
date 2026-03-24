@@ -4,9 +4,6 @@ import InfiniteGrid from '../components/infinite-grid';
 
 export default class Index {
   constructor() {
-    window.addEventListener('resize', this.resize.bind(this));
-    this.resize();
-
     this.sources = [
       {
         src: 'alex-risio.jpg',
@@ -97,12 +94,7 @@ export default class Index {
         },
       },
     ];
-    /**
-     * Box w/h match each image's native aspect ratio so nothing is cropped or
-     * weirdly zoomed.  Positions are optimised so no two tiles (incl. caption
-     * band) share the same x-column or y-row.
-     */
-    this.data = [
+    this.desktopData = [
       { x: 98,   y: 89,  w: 300, h: 450 },  // alex-risio   (portrait 2:3)
       { x: 978,  y: 202, w: 420, h: 224 },  // primeshio    (landscape)
       { x: 468,  y: 21,  w: 440, h: 222 },  // arckis       (landscape)
@@ -112,15 +104,47 @@ export default class Index {
       { x: 1130, y: 602, w: 280, h: 280 },  // cody-reading (square)
       { x: 357,  y: 781, w: 380, h: 254 },  // contact      (landscape)
     ];
-    new InfiniteGrid({
+
+    // Mobile/tall screens: denser, portrait-friendly geometry.
+    this.mobileData = [
+      { x: 20,  y: 20,  w: 180, h: 270 },
+      { x: 210, y: 40,  w: 200, h: 107 },
+      { x: 20,  y: 340, w: 220, h: 111 },
+      { x: 260, y: 300, w: 140, h: 140 },
+      { x: 20,  y: 510, w: 220, h: 124 },
+      { x: 260, y: 500, w: 120, h: 122 },
+      { x: 20,  y: 680, w: 150, h: 150 },
+      { x: 180, y: 700, w: 220, h: 147 },
+    ];
+
+    this.desktopSize = { w: 1450, h: 1180 };
+    this.mobileSize = { w: 430, h: 980 };
+
+    this.grid = null;
+    this.isMobile = null;
+
+    window.addEventListener('resize', this.resize.bind(this));
+    this.resize();
+  }
+
+  initGrid() {
+    const nextIsMobile = window.matchMedia('(max-width: 900px)').matches;
+    if (this.grid && this.isMobile === nextIsMobile) return;
+
+    if (this.grid) this.grid.destroy();
+    this.isMobile = nextIsMobile;
+
+    this.grid = new InfiniteGrid({
       el: document.querySelector('#images'),
       sources: this.sources,
-      data: this.data,
-      originalSize: { w: 1450, h: 1180 },
+      data: this.isMobile ? this.mobileData : this.desktopData,
+      originalSize: this.isMobile ? this.mobileSize : this.desktopSize,
     });
   }
+
   resize() {
     document.documentElement.style.setProperty('--rvw', `${document.documentElement.clientWidth / 100}px`);
+    this.initGrid();
   }
 }
 window.addEventListener('load', () => {

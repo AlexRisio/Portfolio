@@ -34,6 +34,9 @@ export default class InfiniteGrid {
     this.onMouseMove  = this.onMouseMove.bind(this);
     this.onMouseDown  = this.onMouseDown.bind(this);
     this.onMouseUp    = this.onMouseUp.bind(this);
+    this.onTouchStart = this.onTouchStart.bind(this);
+    this.onTouchMove  = this.onTouchMove.bind(this);
+    this.onTouchEnd   = this.onTouchEnd.bind(this);
     this.render       = this.render.bind(this);
 
     window.addEventListener('resize', this.onResize);
@@ -41,6 +44,9 @@ export default class InfiniteGrid {
     window.addEventListener('mousemove', this.onMouseMove);
     this.$container.addEventListener('mousedown', this.onMouseDown);
     window.addEventListener('mouseup', this.onMouseUp);
+    this.$container.addEventListener('touchstart', this.onTouchStart, { passive: false });
+    window.addEventListener('touchmove', this.onTouchMove, { passive: false });
+    window.addEventListener('touchend', this.onTouchEnd, { passive: false });
 
     this.observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
@@ -282,6 +288,44 @@ export default class InfiniteGrid {
     }
   }
 
+  onTouchStart(e) {
+    if (!e.touches.length) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    this.isDragging = true;
+    document.documentElement.classList.add('dragging');
+    this.mouse.press.t = 1;
+    this.drag.startX = t.clientX;
+    this.drag.startY = t.clientY;
+    this.drag.scrollX = this.scroll.target.x;
+    this.drag.scrollY = this.scroll.target.y;
+  }
+
+  onTouchMove(e) {
+    if (!this.isDragging || !e.touches.length) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    this.mouse.x.t = t.clientX / this.winW;
+    this.mouse.y.t = t.clientY / this.winH;
+    const dx = t.clientX - this.drag.startX;
+    const dy = t.clientY - this.drag.startY;
+    this.scroll.target.x = this.drag.scrollX + dx;
+    this.scroll.target.y = this.drag.scrollY + dy;
+  }
+
+  onTouchEnd(e) {
+    e.preventDefault();
+    const t = e.changedTouches && e.changedTouches[0]
+      ? e.changedTouches[0]
+      : { clientX: this.drag.startX, clientY: this.drag.startY };
+    const dx = t.clientX - this.drag.startX;
+    const dy = t.clientY - this.drag.startY;
+    this.wasClick = Math.hypot(dx, dy) < 6;
+    this.isDragging = false;
+    document.documentElement.classList.remove('dragging');
+    this.mouse.press.t = 0;
+  }
+
   render() {
     this.scroll.current.x += (this.scroll.target.x - this.scroll.current.x) * this.scroll.ease;
     this.scroll.current.y += (this.scroll.target.y - this.scroll.current.y) * this.scroll.ease;
@@ -333,6 +377,9 @@ export default class InfiniteGrid {
     window.removeEventListener('mousemove', this.onMouseMove);
     this.$container.removeEventListener('mousedown', this.onMouseDown);
     window.removeEventListener('mouseup', this.onMouseUp);
+    this.$container.removeEventListener('touchstart', this.onTouchStart);
+    window.removeEventListener('touchmove', this.onTouchMove);
+    window.removeEventListener('touchend', this.onTouchEnd);
     this.observer.disconnect();
   }
 }

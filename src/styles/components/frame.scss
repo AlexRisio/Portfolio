@@ -6,7 +6,8 @@
   padding: var(--margin);
   top: 0;
   z-index: 9;
-  font-size: 12rem;
+  // Keep header links readable across narrow windows.
+  font-size: clamp(12px, 0.95vw, 16px);
   text-transform: uppercase;
   display: flex;
   align-items: flex-start;
@@ -36,7 +37,7 @@
     }
   }
   @media (max-width: 1024px) {
-    font-size: 10px;
+    font-size: 12px;
     flex-direction: column;
     .frame-left {
       width: 100%;
