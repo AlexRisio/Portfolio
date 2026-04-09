@@ -4,27 +4,38 @@
   width: 100%;
   position: fixed;
   padding: var(--margin);
+  padding-bottom: calc(var(--margin) + 8px);
   top: 0;
   z-index: 9;
-  // Keep header links readable across narrow windows.
   font-size: clamp(12px, 0.95vw, 16px);
   text-transform: uppercase;
+  letter-spacing: 0.1em;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  cursor: none;
+  @media (pointer: coarse) { cursor: auto; }
+  background: rgba(247, 246, 243, 0.7);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
 
   .frame-left {
     display: flex;
     align-items: center;
     gap: 20rem;
-    & > a,
+    & > a {
+      font-weight: 300;
+      @include underline;
+    }
     h1 a {
       @include underline;
     }
   }
   h1 {
     font-size: inherit;
-    font-weight: normal;
+    font-weight: 500;
   }
   .cdawrap {
     max-width: 350rem;

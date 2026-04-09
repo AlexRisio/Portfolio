@@ -1,9 +1,13 @@
+import gsap from 'gsap';
 import '../../styles/index.scss';
 import '../../styles/pages/index.scss';
 import InfiniteGrid from '../components/infinite-grid';
 
 export default class Index {
   constructor() {
+    this.initLoadingCurtain();
+    this.initCursor();
+    this.initHeaderIntro();
     this.sources = [
       {
         src: 'alex-risio.jpg',
@@ -88,37 +92,36 @@ export default class Index {
           role: "Here's how to reach me",
           links: [
             { label: 'ajrisio@college.harvard.edu', url: 'mailto:ajrisio@college.harvard.edu' },
-            { label: 'LinkedIn', url: 'https://www.linkedin.com/in/alexander-risio' },
-            { label: 'GitHub', url: 'https://github.com/ajrisio' },
+            { label: 'LinkedIn', url: 'https://www.linkedin.com/in/alexanderrisio/' },
+            { label: 'GitHub', url: 'https://github.com/AlexRisio' },
           ],
         },
       },
     ];
     this.desktopData = [
-      { x: 98,   y: 89,  w: 300, h: 450 },  // alex-risio   (portrait 2:3)
-      { x: 978,  y: 202, w: 420, h: 224 },  // primeshio    (landscape)
-      { x: 468,  y: 21,  w: 440, h: 222 },  // arckis       (landscape)
-      { x: 796,  y: 773, w: 280, h: 280 },  // hli-lab      (square)
-      { x: 539,  y: 399, w: 340, h: 191 },  // hdag         (16:9)
-      { x: 21,   y: 713, w: 240, h: 243 },  // crimson      (near-square)
-      { x: 1130, y: 602, w: 280, h: 280 },  // cody-reading (square)
-      { x: 357,  y: 781, w: 380, h: 254 },  // contact      (landscape)
+      { x: 110,  y: 100,  w: 320, h: 480 },  // alex-risio   (portrait 2:3)
+      { x: 1060, y: 220,  w: 420, h: 224 },  // primeshio    (landscape)
+      { x: 520,  y: 30,   w: 440, h: 222 },  // arckis       (landscape)
+      { x: 880,  y: 860,  w: 280, h: 280 },  // hli-lab      (square)
+      { x: 580,  y: 440,  w: 340, h: 191 },  // hdag         (16:9)
+      { x: 30,   y: 800,  w: 240, h: 243 },  // crimson      (near-square)
+      { x: 1240, y: 680,  w: 280, h: 280 },  // cody-reading (square)
+      { x: 390,  y: 880,  w: 380, h: 254 },  // contact      (landscape)
     ];
 
-    // Mobile/tall screens: denser, portrait-friendly geometry.
     this.mobileData = [
       { x: 20,  y: 20,  w: 180, h: 270 },
-      { x: 210, y: 40,  w: 200, h: 107 },
-      { x: 20,  y: 340, w: 220, h: 111 },
-      { x: 260, y: 300, w: 140, h: 140 },
-      { x: 20,  y: 510, w: 220, h: 124 },
-      { x: 260, y: 500, w: 120, h: 122 },
-      { x: 20,  y: 680, w: 150, h: 150 },
-      { x: 180, y: 700, w: 220, h: 147 },
+      { x: 220, y: 50,  w: 200, h: 107 },
+      { x: 20,  y: 350, w: 220, h: 111 },
+      { x: 270, y: 310, w: 140, h: 140 },
+      { x: 20,  y: 530, w: 220, h: 124 },
+      { x: 270, y: 520, w: 120, h: 122 },
+      { x: 20,  y: 720, w: 150, h: 150 },
+      { x: 190, y: 740, w: 220, h: 147 },
     ];
 
-    this.desktopSize = { w: 1450, h: 1180 };
-    this.mobileSize = { w: 430, h: 980 };
+    this.desktopSize = { w: 1600, h: 1320 };
+    this.mobileSize = { w: 440, h: 1020 };
 
     this.grid = null;
     this.isMobile = null;
@@ -139,6 +142,61 @@ export default class Index {
       sources: this.sources,
       data: this.isMobile ? this.mobileData : this.desktopData,
       originalSize: this.isMobile ? this.mobileSize : this.desktopSize,
+    });
+  }
+
+  initLoadingCurtain() {
+    const curtain = document.getElementById('loading-curtain');
+    if (!curtain) return;
+    gsap.to(curtain, {
+      opacity: 0, duration: 0.8, ease: 'power2.inOut', delay: 0.15,
+      onComplete: () => curtain.remove(),
+    });
+  }
+
+  initCursor() {
+    const cursor = document.querySelector('.cursor');
+    if (!cursor || matchMedia('(pointer: coarse)').matches) return;
+
+    let cx = window.innerWidth / 2;
+    let cy = window.innerHeight / 2;
+    let tx = cx;
+    let ty = cy;
+
+    window.addEventListener('mousemove', (e) => {
+      tx = e.clientX;
+      ty = e.clientY;
+    });
+
+    const interactives = 'a, button, .item-flip';
+    document.addEventListener('mouseover', (e) => {
+      if (e.target.closest(interactives)) cursor.classList.add('cursor--hover');
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest(interactives)) cursor.classList.remove('cursor--hover');
+    });
+
+    const tick = () => {
+      cx += (tx - cx) * 0.15;
+      cy += (ty - cy) * 0.15;
+      cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  initHeaderIntro() {
+    const h1 = document.querySelector('.frame h1');
+    const links = document.querySelectorAll('.frame-left > a');
+    if (!h1) return;
+
+    gsap.set([h1, ...links], { opacity: 0, y: 12 });
+    gsap.to(h1, {
+      opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 0.3,
+    });
+    gsap.to([...links], {
+      opacity: 1, y: 0, duration: 0.6, ease: 'power3.out',
+      stagger: 0.07, delay: 0.55,
     });
   }
 

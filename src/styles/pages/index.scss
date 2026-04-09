@@ -7,7 +7,7 @@
   box-sizing: border-box;
   overflow: hidden;
   user-select: none;
-  cursor: grab;
+  cursor: none;
   touch-action: none;
   #images {
     width: 100%;
@@ -29,7 +29,7 @@
         position: relative;
         transform-style: preserve-3d;
         transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-        cursor: pointer;
+        cursor: none;
         &.flipped {
           transform: rotateY(180deg);
         }
@@ -48,32 +48,43 @@
         backface-visibility: hidden;
         transform: rotateY(180deg);
         background: $white;
-        border: 1px solid rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 3px;
         box-sizing: border-box;
         padding: 16rem;
         display: flex;
         flex-direction: column;
+        justify-content: space-between;
         overflow: hidden;
         .back-title {
-          font-size: 18rem;
+          font-size: 15rem;
           font-weight: 500;
           line-height: 1.2;
-          margin-bottom: 5rem;
+          margin-bottom: 4rem;
+          letter-spacing: 0.02em;
         }
         .back-role {
-          font-size: 12rem;
-          opacity: 0.55;
+          font-size: 11rem;
+          font-weight: 300;
+          opacity: 0.5;
           margin-bottom: 10rem;
           line-height: 1.3;
         }
         .back-text {
           font-size: 10rem;
-          line-height: 1.4;
+          font-weight: 300;
+          line-height: 1.5;
           flex: 1;
           overflow-y: auto;
+          scrollbar-width: none;
+          &::-webkit-scrollbar { display: none; }
+          mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+          -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
         }
         .back-links {
-          margin-top: 8rem;
+          margin-top: 10rem;
+          padding-top: 8rem;
+          border-top: 1px solid rgba(0, 0, 0, 0.06);
           font-size: 10rem;
           display: flex;
           flex-wrap: wrap;
@@ -81,35 +92,53 @@
           a {
             text-decoration: underline;
             text-underline-offset: 2px;
-            &:hover { opacity: 0.6; }
+            transition: opacity 0.3s ease;
+            &:hover { opacity: 0.5; }
           }
         }
       }
 
       .item-image {
         overflow: hidden;
+        border-radius: 3px;
+        box-shadow: 0 2px 24px rgba(0, 0, 0, 0.06);
+        transition: box-shadow 0.5s ease, transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
         img {
           width: 100%;
           height: 100%;
           object-fit: cover;
           object-position: center;
           will-change: transform;
+          filter: saturate(0.85);
+          transition: filter 0.5s ease, transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+      }
+      &:hover .item-image {
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+        transform: translateY(-3px) scale(1.02);
+        img {
+          filter: saturate(1);
         }
       }
       &.item--inset {
         .item-image {
           padding: 14rem;
-          background: #f4f4f4;
+          background: #eeedea;
           img {
             object-fit: contain;
+            filter: none;
           }
+        }
+        &:hover .item-image img {
+          filter: none;
         }
       }
       small {
         width: 100%;
         display: block;
         font-size: 11rem;
-        line-height: 1.25;
+        font-weight: 300;
+        line-height: 1.45;
         margin-top: 12rem;
         .line-mask {
           transition: transform 2s $in-out;
@@ -130,17 +159,22 @@
   }
 
   @media (max-width: 900px) {
+    cursor: grab;
     #images {
       .item {
+        .item-flip { cursor: pointer; }
         .item-back {
           padding: 12rem;
-          .back-title { font-size: 15rem; }
+          .back-title { font-size: 14rem; }
           .back-role { font-size: 10rem; }
-          .back-text { font-size: 8.5rem; line-height: 1.35; }
+          .back-text { font-size: 8.5rem; line-height: 1.4; }
           .back-links { font-size: 8.5rem; gap: 5rem 10rem; }
         }
-        .item-image img {
-          transform: none !important;
+        .item-image {
+          img {
+            transform: none !important;
+            filter: saturate(1);
+          }
         }
         small {
           font-size: 10rem;
@@ -155,7 +189,7 @@
       .item {
         .item-back {
           padding: 10rem;
-          .back-title { font-size: 13rem; }
+          .back-title { font-size: 12rem; }
           .back-role { font-size: 9rem; margin-bottom: 8rem; }
           .back-text { font-size: 8rem; }
           .back-links { font-size: 8rem; }
@@ -165,12 +199,13 @@
         }
         small {
           font-size: 9rem;
-          line-height: 1.3;
+          line-height: 1.35;
         }
       }
     }
   }
 }
 html.dragging #hero {
-  cursor: grabbing;
+  cursor: none;
+  @media (pointer: coarse) { cursor: grabbing; }
 }

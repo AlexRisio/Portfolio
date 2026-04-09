@@ -74,7 +74,7 @@ export default class InfiniteGrid {
       const rect = item.getBoundingClientRect();
       const x = -rect.x + window.innerWidth * 0.5 - rect.width * 0.5;
       const y = -rect.y + window.innerHeight * 0.5 - rect.height * 0.5;
-      gsap.set(item, { x, y });
+      gsap.set(item, { x, y, scale: 1.08, opacity: 0 });
     });
   }
 
@@ -84,6 +84,8 @@ export default class InfiniteGrid {
       ease: 'expo.inOut',
       x: 0,
       y: 0,
+      scale: 1,
+      opacity: 1,
       stagger: 0.05,
     });
   }
@@ -167,9 +169,9 @@ export default class InfiniteGrid {
           });
           front.appendChild(caption);
 
-          // --- back face ---
+          let back = null;
           if (base.back) {
-            const back = document.createElement('div');
+            back = document.createElement('div');
             back.classList.add('item-back');
 
             if (base.back.title) {
@@ -206,11 +208,19 @@ export default class InfiniteGrid {
             flip.appendChild(back);
           }
 
-          // click to flip (ignore drags)
           flip.addEventListener('click', (e) => {
             if (!this.wasClick) return;
             if (e.target.closest('a')) return;
+            const isFlipping = !flip.classList.contains('flipped');
             flip.classList.toggle('flipped');
+
+            if (isFlipping && back) {
+              const children = back.children;
+              gsap.fromTo(children,
+                { opacity: 0, y: 10 },
+                { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.06, delay: 0.25 }
+              );
+            }
           });
 
           this.$container.appendChild(el);
@@ -271,6 +281,10 @@ export default class InfiniteGrid {
     const dx = e.clientX - this.drag.startX;
     const dy = e.clientY - this.drag.startY;
     this.wasClick = Math.hypot(dx, dy) < 6;
+    if (!this.wasClick) {
+      this.scroll.target.x += this.scroll.delta.x.t * 12;
+      this.scroll.target.y += this.scroll.delta.y.t * 12;
+    }
     this.isDragging = false;
     document.documentElement.classList.remove('dragging');
     this.mouse.press.t = 0;
@@ -321,6 +335,10 @@ export default class InfiniteGrid {
     const dx = t.clientX - this.drag.startX;
     const dy = t.clientY - this.drag.startY;
     this.wasClick = Math.hypot(dx, dy) < 6;
+    if (!this.wasClick) {
+      this.scroll.target.x += this.scroll.delta.x.t * 12;
+      this.scroll.target.y += this.scroll.delta.y.t * 12;
+    }
     this.isDragging = false;
     document.documentElement.classList.remove('dragging');
     this.mouse.press.t = 0;
